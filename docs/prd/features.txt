@@ -1,0 +1,55 @@
+1. Guest upload flow (in the 0_prd_template.md example section)
+2. Event hosting flow
+    Host create account, payment
+    Host create event by choosing template, frame, filter, filling in form on bride groom names, slug/text (still considering whether i should have a full template builder drag and drop (advanced mode will be in the next iteration. just fixed template))
+    a slug created {domain}.com/{slug} where event lives which is accessible by the QR which goes live by the date of event
+    Host can access host dashboard page 
+    Host can start slideshow during event
+    At the end of the event, host can download pictures
+    Anytime host can upgrade (even during event, and storage limit will be pulled) 
+    Event can also configure event access. Whether to let anyone with link access, or whitelisted emails.
+
+3. Moderation system (host dashboard page)
+    In the host dashboard stage, host can pause event on d-day in case of malicious guest where gallery cannot be viewed, host can block guest email account
+    Host can moderate by deleting or hiding pictures (hidden pictures will not be deleted, just hidden from public gallery)
+    Host can give access to this dashboard to EO or trusted person
+    Host can moderate pictures for slideshow
+    Guest can moderate pictures, once flagged, picture will be hidden from gallery, will be queued in host's flagged pictures
+    Guest can also delete pictures that they uploaded themselves (in case of uploaded by mistakea)
+4. Tiering: For profitability. Main landing page will include a pricing. 
+    Basic Tier: 
+    basic filter, frame, and template for event page. 
+    ability to normalized res pictures. 
+    downloading -> filter and frame is applied, disabling is not possible. max size of storage 1GB (this is still in consideration, whether to limit by size, number of pictures or per guest upload limit + guest limit). 
+    Photo retention 14 days
+    Premium Tier:
+    more options for filter, frame, and template styling for event page.
+    ability to configure download, with/out frame/filter
+    ability to download original res pictures
+    photo retention 90 days (tentative)
+    Custom Tier:
+    ability to use AI to create template, frame.
+    ability to use prompt to generate filter.
+    ability to download original res pictures. (same as premium)
+    photo retention like premium
+5. Notification system.
+    Both for host dashboard and email. Will need email service. For host email confirmation, sending the final file, and for notifications like limit is reached or when pictures are about to be cleared 
+6. Template picker/preview
+    Template should be a styled component where dynamic data can go in (bride, groom name, little text, gallery view, etc.)
+    I should be able to insert a new style or a custom style made for a specific event manually to the db and it still should work (upload Next.js component as code? or how would this be best implemented. as long as the gallery still work with a custom db inserted)
+7. Admin dashboard
+    I should have a dashboard to manage events, events overview, seeing payments and user management
+8. Event page   
+    When storage limit is all used up, it's different from event pause or event inactive. Existing pictures can be viewed, but no more uploads.
+    User enters the page, sees gallery, and on '+' click, user can choose to take a picture with the camera or upload from their library
+    On upload, pictures are processed
+9. Photo processing
+    Photos are processed where compression happens, filter applied, then original is saved, compressed is saved, and thumbnail is generated and saved. 
+10. Guest login
+    I don't want a complex login that makes it not smooth, but I do want to have an identifier for all guests so that they're accounted for (maybe Google login or just email)
+    so just a simple name and email. But I don't think I wanna handle user passwords. So maybe a one time password from email? Or is that too much?
+
+
+    TODO: Go through each point and write a PRD for it sendiri-sendiri.
+
+    GOAL: simple for users.

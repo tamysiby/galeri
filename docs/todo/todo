@@ -1,0 +1,36 @@
+- setup git hub actions
+- setup GCP account
+- run a simple hello world application and Dockerfile on the GCP account
+- setup CI/CD with GitHub Actions
+
+- nevermind, i'll finish the docs before i move forward to infra setup and code.
+
+Docs for features & workflows (industry-standard)
+1. PRD / Feature spec (one per feature, or one lightweight doc for the whole MVP)
+What the feature does, who it's for, and what "done" looks like. For a solo project, a single markdown file per feature area (host setup, guest upload, gallery view) with: problem statement, user story, acceptance criteria, and explicit non-goals (what you're not building yet) is enough. The "non-goals" section is the part people skip and then regret — it stops scope creep mid-build.
+2. User flow diagrams
+Step-by-step paths through the app for each actor (host, guest). Not UI mockups — just the sequence of screens/decisions: "guest scans QR → lands on event page → status check (is event active?) → camera/upload picker → upload → confirmation → gallery view." This is where you catch missing states before they become bugs (what does a guest see if the event is archived?).
+3. API contract (OpenAPI/Swagger spec)
+Even solo, writing your endpoints as an OpenAPI YAML before coding forces you to decide request/response shapes upfront, and gives you free API docs and can even generate a mock server or client SDK. Worth doing even at small scale — it's the single highest-leverage doc for catching inconsistencies (e.g. does upload return the full photo object or just an ID?).
+4. Sequence diagrams for non-trivial flows
+Specifically useful for anything involving multiple systems talking to each other — e.g. "guest uploads photo" touching your API, Cloud Storage, and the DB in a specific order, with a note on what happens if step 2 succeeds but step 3 fails (this is where data integrity bugs live).
+5. State machine / status diagram
+You already have events.status (draft/active/archived) and photos.status (pending/approved/rejected) — worth explicitly diagramming the transitions: what triggers draft → active? Can you go archived → active? Who can trigger each transition (host only? automatic on event_date?). This is cheap to draw now and expensive to reverse-engineer from code later.
+6. Wireframes / low-fidelity mockups
+Doesn't need to be Figma-polished — even boxes-and-labels sketches of the host config screen, the guest upload screen, and the gallery are enough to catch missing fields before you build the API around the wrong shape.
+Design areas you may have stepped over
+Going back through your schema and infra decisions, here's what hasn't been addressed yet:
+
+Auth & permissions. How does a host prove they own an event to edit it? host_email alone isn't auth — is there a magic link, a password, a session? This affects your API design significantly and you haven't touched it yet.
+Moderation workflow, concretely. You have photos.status but no doc on who approves/rejects, where (host dashboard?), and what a guest sees for a pending photo — do they see their own pending photo, or does it appear to disappear?
+Image processing pipeline. Raw phone photos need: EXIF orientation correction (photos taken on iPhones show sideways without this), thumbnail generation, HEIC→JPEG conversion (iPhone default format many browsers don't render), and file size/type validation. This is a real subsystem, not a detail — decide now whether it happens synchronously on upload (Cloud Run) or async via a queue/Cloud Function.
+Abuse prevention beyond rate limits. What stops someone from scanning a QR code and uploading NSFW or unrelated images to a wedding gallery? Options range from nothing (trust guests) to manual moderation queue to automated content moderation (Vision API). Worth deciding your comfort level explicitly rather than discovering it live at someone's event.
+Data retention & deletion. How long do photos live after an event? Does the host delete the event and everything cascades, or is there a retention policy? GDPR-style "guest wants their photo removed" — is there a self-service path or is it host-only?
+Notification strategy. Does the host get notified of new uploads? Does a guest get confirmation their upload succeeded? Even a simple in-browser toast vs. email matters for your architecture.
+Offline / poor network handling. Event venues often have bad wifi — what happens if an upload fails mid-transfer? Retry logic, upload queue, or just an error message?
+Environments & deploy strategy. Do you have a staging environment separate from production, or are you pushing straight to prod? Worth deciding before your first real event depends on it.
+Monitoring & cost guardrails. Given your Neon/Cloud Run stack is usage-based, what happens if a link gets shared too widely and costs spike? Worth setting a budget alert now, not after a bill surprise.
+
+My suggestion
+Given where you are, I'd write (in this order): a short PRD covering the two main user flows (host setup, guest upload+view), a state diagram for events.status/photos.status transitions, and a plain-language answer to the auth and moderation questions above — those two are architecturally load-bearing and hardest to retrofit later.
+Want me to draft a PRD template and the state diagrams for your event/photo status transitions?
